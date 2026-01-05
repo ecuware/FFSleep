@@ -5,20 +5,32 @@
   "description": "Let your tabs sleep, free up resources.",
   "permissions": [
     "tabs",
-    "activeTab"
+    "activeTab",
+    "storage",
+    "alarms",
+    "notifications"
   ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
   "action": {
     "default_popup": "popup.html",
     "default_icon": {
       "48": "icons/icon.svg"
     }
   },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
   "icons": {
     "48": "icons/icon.svg"
   },
   "browser_specific_settings": {
     "gecko": {
-      "id": "dev@erencanucar.com",
+      "id": "dev@ecu.sh",
       "strict_min_version": "109.0",
       "data_collection_permissions": {
         "required": [

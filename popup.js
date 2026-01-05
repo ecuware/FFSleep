@@ -4,18 +4,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const totalCountSpan = document.getElementById('total-count');
     const sleepingCountSpan = document.getElementById('sleeping-count');
     const searchInput = document.getElementById('tab-search');
+    const openSettingsBtn = document.getElementById('open-settings');
 
-    // Firefox supports 'browser' namespace for Promises.
     const api = (typeof browser !== 'undefined') ? browser : chrome;
 
     let allTabs = [];
+    let settings = null;
 
-    async function loadTabs() {
+    async function loadTabsAndSettings() {
         try {
+            const data = await api.storage.local.get('settings');
+            settings = data.settings;
             allTabs = await api.tabs.query({ currentWindow: true });
             filterAndRender();
         } catch (error) {
-            console.error("Error loading tabs:", error);
+            console.error("Error loading tabs/settings:", error);
         }
     }
 
@@ -25,7 +28,9 @@ document.addEventListener('DOMContentLoaded', () => {
             (t.title && t.title.toLowerCase().includes(query)) ||
             (t.url && t.url.toLowerCase().includes(query))
         );
-        renderTabs(filtered);
+
+        // Tab Grouping Enhancement: Group by Domain
+        renderTabsGrouped(filtered);
         updateStats(allTabs);
     }
 
@@ -37,7 +42,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (sleepingCountSpan) sleepingCountSpan.textContent = sleeping;
     }
 
-    function renderTabs(tabs) {
+    function getDomain(urlStr) {
+        try {
+            const url = new URL(urlStr);
+            return url.hostname.replace('www.', '');
+        } catch (e) {
+            return 'Other';
+        }
+    }
+
+    function renderTabsGrouped(tabs) {
         tabList.innerHTML = '';
 
         if (tabs.length === 0) {
@@ -48,57 +62,76 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        // Grouping logic
+        const groups = {};
         tabs.forEach(tab => {
-            const li = document.createElement('li');
-            li.className = 'tab-item' + (tab.discarded ? ' sleeping' : '') + (tab.active ? ' active-tab' : '');
+            const domain = getDomain(tab.url);
+            if (!groups[domain]) groups[domain] = [];
+            groups[domain].push(tab);
+        });
 
-            // Layout: [Favicon] [Title + Domain] [Action Icon]
+        // Sort domains: active ones first or alphabetical
+        const domains = Object.keys(groups).sort();
 
-            const infoDiv = document.createElement('div');
-            infoDiv.className = 'tab-info';
-
-            // Favicon
-            const favIcon = document.createElement('img');
-            favIcon.className = 'tab-favicon';
-            if (tab.favIconUrl) {
-                favIcon.src = tab.favIconUrl;
-            } else {
-                favIcon.src = 'icons/icon.svg';
+        domains.forEach(domain => {
+            // Group Header (Small domain label if more than 1 tab or search is active)
+            if (tabs.length > 3) {
+                const header = document.createElement('div');
+                header.className = 'domain-header';
+                header.textContent = domain;
+                tabList.appendChild(header);
             }
 
-            // Text Group
-            const textGroup = document.createElement('div');
-            textGroup.className = 'text-group';
+            groups[domain].forEach(tab => {
+                const li = createTabElement(tab);
+                tabList.appendChild(li);
+            });
+        });
+    }
 
-            // Title
-            const titleSpan = document.createElement('span');
-            titleSpan.className = 'tab-title';
-            titleSpan.textContent = tab.title || 'Adsız Sekme';
-            titleSpan.title = tab.title;
+    function createTabElement(tab) {
+        const li = document.createElement('li');
+        li.className = 'tab-item' + (tab.discarded ? ' sleeping' : '') + (tab.active ? ' active-tab' : '');
 
-            // Domain
-            const domainSpan = document.createElement('span');
-            domainSpan.className = 'tab-domain';
-            try {
-                const url = new URL(tab.url);
-                domainSpan.textContent = url.hostname.replace('www.', '');
-            } catch (e) {
-                // Ignore invalid URLs
-            }
+        const isWhitelisted = settings && settings.whitelist.some(d => tab.url.includes(d));
+        if (isWhitelisted) li.classList.add('whitelisted');
 
-            textGroup.appendChild(titleSpan);
-            textGroup.appendChild(domainSpan);
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'tab-info';
 
-            infoDiv.appendChild(favIcon);
-            infoDiv.appendChild(textGroup);
+        const favIcon = document.createElement('img');
+        favIcon.className = 'tab-favicon';
+        favIcon.src = tab.favIconUrl || 'icons/icon.svg';
 
-            // Action Button
-            const actionBtn = document.createElement('button');
-            actionBtn.className = 'tab-status-icon';
-            actionBtn.title = tab.discarded ? 'Wake Up' : 'Sleep';
-            // Use emoji or SVG. Let's use simple text/emoji for reliability, styled via CSS
+        const textGroup = document.createElement('div');
+        textGroup.className = 'text-group';
+
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'tab-title';
+        titleSpan.textContent = tab.title || 'Untitled Tab';
+        titleSpan.title = tab.title;
+
+        const domainSpan = document.createElement('span');
+        domainSpan.className = 'tab-domain';
+        domainSpan.textContent = getDomain(tab.url) + (isWhitelisted ? ' (Whitelisted)' : '');
+
+        textGroup.appendChild(titleSpan);
+        textGroup.appendChild(domainSpan);
+
+        infoDiv.appendChild(favIcon);
+        infoDiv.appendChild(textGroup);
+
+        const actionBtn = document.createElement('button');
+        actionBtn.className = 'tab-status-icon';
+
+        if (isWhitelisted) {
+            actionBtn.innerHTML = '🛡️';
+            actionBtn.title = 'Whitelisted (Will not auto-sleep)';
+            actionBtn.disabled = true;
+            actionBtn.style.cursor = 'default';
+        } else {
             actionBtn.innerHTML = tab.discarded ? '💤' : '🌙';
-
+            actionBtn.title = tab.discarded ? 'Wake Up' : 'Sleep';
             actionBtn.onclick = (e) => {
                 e.stopPropagation();
                 if (tab.discarded) {
@@ -106,49 +139,53 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else {
                     if (tab.active) return;
                     api.tabs.discard(tab.id).then(() => {
-                        loadTabs();
+                        loadTabsAndSettings();
                     });
                 }
             };
+        }
 
-            li.onclick = () => {
-                api.tabs.update(tab.id, { active: true });
-            };
+        li.onclick = () => {
+            api.tabs.update(tab.id, { active: true });
+        };
 
-            li.appendChild(infoDiv);
-            li.appendChild(actionBtn);
-            tabList.appendChild(li);
-        });
+        li.appendChild(infoDiv);
+        li.appendChild(actionBtn);
+        return li;
     }
 
-    searchInput.addEventListener('input', () => {
-        filterAndRender();
-    });
+    searchInput.addEventListener('input', filterAndRender);
 
     sleepAllBtn.addEventListener('click', async () => {
-        // Sleep all except active
-        const tabsToSleep = allTabs.filter(t => !t.active && !t.discarded);
-        const ids = tabsToSleep.map(t => t.id);
+        // Sleep all except: active, discarded, whitelisted
+        const tabsToSleep = allTabs.filter(t => {
+            const isWhitelisted = settings && settings.whitelist.some(d => t.url.includes(d));
+            return !t.active && !t.discarded && !isWhitelisted;
+        });
 
+        const ids = tabsToSleep.map(t => t.id);
         if (ids.length > 0) {
             await api.tabs.discard(ids);
-            loadTabs();
+
+            // Log memory saved (approx 75MB per tab)
+            if (settings) {
+                settings.totalMemorySavedMB += (ids.length * 75);
+                await api.storage.local.set({ settings });
+            }
+
+            loadTabsAndSettings();
         }
     });
 
-    if (api.tabs.onUpdated) {
-        api.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-            if (changeInfo.status === 'complete' || changeInfo.discarded !== undefined) {
-                loadTabs();
-            }
-        });
-    }
+    openSettingsBtn.addEventListener('click', () => {
+        api.runtime.openOptionsPage();
+    });
 
-    if (api.tabs.onActivated) {
-        api.tabs.onActivated.addListener(() => {
-            loadTabs();
-        });
-    }
+    // Event listeners for external updates
+    api.tabs.onUpdated.addListener((id, change) => {
+        if (change.status === 'complete' || change.discarded !== undefined) loadTabsAndSettings();
+    });
+    api.tabs.onActivated.addListener(loadTabsAndSettings);
 
-    loadTabs();
+    loadTabsAndSettings();
 });

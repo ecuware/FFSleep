@@ -24,6 +24,11 @@ FFSleep uses the native `browser.tabs.discard` API.
 
 ## 🛠️ Installation
 
+### Standard Installation (XPI)
+1. Download the `ffsleep.xpi` file.
+2. Open Firefox and drag and drop the `.xpi` file into the browser window.
+3. *Note: For unbranded versions of Firefox, you may need to enable unsigned extensions. For regular Firefox, use the official Mozilla Add-ons store version once published.*
+
 ### For Developers (Temporary Loading)
 1. Open Firefox and go to `about:debugging`.
 2. Click on **"This Firefox"** in the left sidebar.
