@@ -1,0 +1,305 @@
+:root {
+    --bg-color: #0F172A;
+    --card-bg: #1E293B;
+    --card-hover: #334155;
+    --text-primary: #F3F4F6;
+    --text-secondary: #94A3B8;
+    --accent: #FACC15;
+    --accent-hover: #EAB308;
+    --active-tab-indicator: #3b82f6;
+    --border: #334155;
+    --input-bg: #020617;
+    --sleeping-opacity: 0.5;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    /* Prevent text selection for app-like feel */
+}
+
+body {
+    width: 380px;
+    /* SLightly wider */
+    height: 520px;
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 20px;
+}
+
+/* Header & Controls */
+header {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-shrink: 0;
+}
+
+.top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo-icon {
+    width: 28px;
+    height: 28px;
+    filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.3));
+}
+
+h1 {
+    font-size: 20px;
+    font-weight: 700;
+    background: linear-gradient(to right, #fff, #94a3b8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.stats-badge {
+    background-color: var(--input-bg);
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    display: flex;
+    gap: 4px;
+}
+
+.stats-badge .highlight {
+    color: var(--accent);
+}
+
+.controls-row {
+    display: flex;
+    gap: 10px;
+}
+
+.search-container {
+    position: relative;
+    flex-grow: 1;
+}
+
+.search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    color: var(--text-secondary);
+    pointer-events: none;
+}
+
+input#tab-search {
+    width: 100%;
+    background-color: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px 8px 32px;
+    color: var(--text-primary);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+    user-select: auto;
+}
+
+input#tab-search:focus {
+    border-color: var(--text-secondary);
+}
+
+.btn-primary {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    padding: 0 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    /* Match input height */
+    white-space: nowrap;
+}
+
+.btn-primary:hover {
+    background-color: var(--card-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+/* Tab List */
+#tab-list {
+    list-style: none;
+    overflow-y: auto;
+    flex-grow: 1;
+    padding-right: 4px;
+    /* Space for scrollbar */
+    margin-right: -8px;
+    /* Offset padding to keep scrollbar at edge */
+    padding-right: 8px;
+}
+
+#tab-list::-webkit-scrollbar {
+    width: 4px;
+}
+
+#tab-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#tab-list::-webkit-scrollbar-thumb {
+    background-color: var(--border);
+    border-radius: 2px;
+}
+
+.tab-item {
+    background-color: var(--card-bg);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid transparent;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.tab-item:hover {
+    background-color: var(--card-hover);
+    transform: translateX(2px);
+}
+
+.tab-item.active-tab {
+    border-left: 3px solid var(--active-tab-indicator);
+    background-color: rgba(59, 130, 246, 0.1);
+    /* Subtle blue tint */
+}
+
+/* Info Section */
+.tab-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    overflow: hidden;
+    flex-grow: 1;
+    margin-right: 8px;
+}
+
+.tab-favicon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    border-radius: 4px;
+}
+
+.text-group {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.tab-title {
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text-primary);
+}
+
+.tab-domain {
+    font-size: 11px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Action Button */
+.tab-status-icon {
+    background: rgba(255, 255, 255, 0.05);
+    /* Slight wash */
+    border: none;
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+
+.tab-status-icon:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--accent);
+    transform: scale(1.05);
+}
+
+/* Sleeping State */
+.tab-item.sleeping {
+    opacity: var(--sleeping-opacity);
+    background-color: transparent;
+    border: 1px dashed var(--border);
+    box-shadow: none;
+}
+
+.tab-item.sleeping:hover {
+    opacity: 1;
+    background-color: var(--input-bg);
+}
+
+.tab-item.sleeping .tab-title {
+    text-decoration: line-through;
+    color: var(--text-secondary);
+}
+
+.tab-item.sleeping .tab-status-icon {
+    color: var(--text-secondary);
+    opacity: 0.7;
+}
+
+.tab-item.sleeping .tab-status-icon:hover {
+    opacity: 1;
+    color: var(--accent);
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    color: var(--text-secondary);
+    margin-top: 40px;
+    font-size: 13px;
+}

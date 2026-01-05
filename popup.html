@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FFSleep</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="top-row">
+                <div class="logo">
+                    <img src="icons/icon.svg" alt="FFSleep Logo" class="logo-icon">
+                    <h1>FFSleep</h1>
+                </div>
+                <div class="stats-badge" title="Sleeping / Total">
+                    <span id="sleeping-count" class="highlight">0</span>
+                    <span class="divider">/</span>
+                    <span id="total-count">0</span>
+                </div>
+            </div>
+
+            <div class="controls-row">
+                <div class="search-container">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="tab-search" placeholder="Search tabs..." autocomplete="off">
+                </div>
+                <button id="sleep-all" class="btn-primary" title="Sleep all inactive tabs">
+                    <span>🌙</span>
+                    <span class="btn-text">Sleep All</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Removed separate stats-bar, integrated into header -->
+
+        <ul id="tab-list">
+            <!-- Tabs will be injected here -->
+        </ul>
+    </div>
+    <script src="popup.js"></script>
+</body>
+
+</html>
